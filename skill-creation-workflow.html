@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skill Creation Workflow — Optimized for Output Performance</title>
+<style>
+  :root {
+    --bg: #fafaf7;
+    --ink: #1f1f1f;
+    --muted: #5c5c5c;
+    --line: #d4d4d0;
+    --phase-bg: #ffffff;
+    --phase-stroke: #c9c9c4;
+    --accent: #b54708;       /* perf callouts */
+    --accent-bg: #fff5ec;
+    --accent-stroke: #f3b378;
+    --loop: #1e6091;         /* iteration loop */
+    --gate: #2e7d32;         /* decisions */
+    --gate-bg: #ecf6ec;
+  }
+  body { margin: 0; padding: 24px; background: var(--bg); color: var(--ink);
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; font-weight: 600; }
+  .sub { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+  .legend { display: flex; gap: 18px; font-size: 12px; color: var(--muted); margin-bottom: 14px; flex-wrap: wrap; }
+  .legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }
+  svg { display: block; width: 100%; height: auto; background: var(--bg); }
+  .notes { margin-top: 18px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .notes code { background: #f0efe9; padding: 1px 5px; border-radius: 3px; font-size: 12px; color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Skill Creation Workflow — Optimized for Output Performance</h1>
+  <div class="sub">End-to-end loop from intent capture to packaged <code>.skill</code>, with the parallelism &amp; dead-time tricks that compound quality per iteration.</div>
+  <div class="legend">
+    <span><span class="sw" style="background:#ffffff;border:1px solid var(--phase-stroke)"></span>Phase step</span>
+    <span><span class="sw" style="background:var(--accent-bg);border:1px solid var(--accent-stroke)"></span>Performance optimization</span>
+    <span><span class="sw" style="background:var(--gate-bg);border:1px solid var(--gate)"></span>Decision / gate</span>
+    <span><span class="sw" style="background:#1e6091"></span>Iteration loop</span>
+  </div>
+
+<svg viewBox="0 0 1180 1640" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">Skill Creation Workflow</title>
+  <desc id="desc">Five-phase workflow: Intent, Draft, Evaluate, Review &amp; Iterate, Polish &amp; Ship. Performance optimizations are called out alongside each phase.</desc>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5c5c5c"/>
+    </marker>
+    <marker id="loopArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1e6091"/>
+    </marker>
+    <marker id="accArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b54708"/>
+    </marker>
+  </defs>
+
+  <style>
+    .phase-band { fill: #f3f1e9; stroke: #d4d4d0; }
+    .phase-label { font: 600 13px -apple-system, "Segoe UI", sans-serif; fill: #5c5c5c; letter-spacing: 0.08em; }
+    .phase-num   { font: 700 28px -apple-system, "Segoe UI", sans-serif; fill: #b6b6b0; }
+    .step        { fill: #ffffff; stroke: #c9c9c4; }
+    .step-title  { font: 600 14px -apple-system, "Segoe UI", sans-serif; fill: #1f1f1f; }
+    .step-body   { font: 12.5px -apple-system, "Segoe UI", sans-serif; fill: #5c5c5c; }
+    .gate        { fill: #ecf6ec; stroke: #2e7d32; }
+    .gate-text   { font: 600 13px -apple-system, "Segoe UI", sans-serif; fill: #1f3f1f; }
+    .perf        { fill: #fff5ec; stroke: #f3b378; }
+    .perf-title  { font: 700 12px -apple-system, "Segoe UI", sans-serif; fill: #b54708; letter-spacing: 0.04em; }
+    .perf-body   { font: 12px -apple-system, "Segoe UI", sans-serif; fill: #4a3318; }
+    .conn        { stroke: #5c5c5c; stroke-width: 1.5; fill: none; }
+    .loop        { stroke: #1e6091; stroke-width: 1.8; fill: none; stroke-dasharray: 4 3; }
+    .pin         { font: 700 11px -apple-system, "Segoe UI", sans-serif; fill: #b54708; }
+    .out         { font: italic 11.5px -apple-system, "Segoe UI", sans-serif; fill: #5c5c5c; }
+  </style>
+
+  <!-- ============ PHASE 1: INTENT ============ -->
+  <rect class="phase-band" x="20"  y="30"  width="1140" height="180" rx="10"/>
+  <text class="phase-num"   x="40"  y="78">1</text>
+  <text class="phase-label" x="40"  y="98">INTENT &amp; SCOPE</text>
+  <text class="step-body"   x="40"  y="120" style="font-size:11.5px">Build the foundation —</text>
+  <text class="step-body"   x="40"  y="135" style="font-size:11.5px">don't draft until</text>
+  <text class="step-body"   x="40"  y="150" style="font-size:11.5px">you know what success</text>
+  <text class="step-body"   x="40"  y="165" style="font-size:11.5px">looks like.</text>
+
+  <!-- steps -->
+  <rect class="step" x="170" y="60" width="220" height="120" rx="8"/>
+  <text class="step-title" x="184" y="84">Capture intent</text>
+  <text class="step-body"  x="184" y="106">• What should it enable?</text>
+  <text class="step-body"  x="184" y="124">• When should it trigger?</text>
+  <text class="step-body"  x="184" y="142">• Expected output format?</text>
+  <text class="step-body"  x="184" y="160">• Already in chat history?</text>
+
+  <rect class="step" x="420" y="60" width="220" height="120" rx="8"/>
+  <text class="step-title" x="434" y="84">Interview &amp; research</text>
+  <text class="step-body"  x="434" y="106">• Edge cases, I/O formats</text>
+  <text class="step-body"  x="434" y="124">• Example files</text>
+  <text class="step-body"  x="434" y="142">• Dependencies / MCPs</text>
+  <text class="step-body"  x="434" y="160">• Research in parallel</text>
+
+  <polygon class="gate" points="670,120 760,70 850,120 760,170"/>
+  <text class="gate-text" x="760" y="115" text-anchor="middle">Verifiable</text>
+  <text class="gate-text" x="760" y="132" text-anchor="middle">output?</text>
+  <text class="step-body" x="760" y="195" text-anchor="middle" style="font-size:11px">objective → set up evals · subjective → human-review only</text>
+
+  <rect class="perf" x="900" y="60" width="240" height="120" rx="8"/>
+  <text class="perf-title" x="914" y="82">⚡ OPTIMIZATION</text>
+  <text class="perf-body"  x="914" y="104">Mine the conversation first.</text>
+  <text class="perf-body"  x="914" y="122">If user said "turn this into a</text>
+  <text class="perf-body"  x="914" y="140">skill", the steps, tools, and</text>
+  <text class="perf-body"  x="914" y="158">corrections are already there —</text>
+  <text class="perf-body"  x="914" y="176">just confirm gaps.</text>
+
+  <!-- arrows -->
+  <path class="conn" d="M 390 120 L 420 120" marker-end="url(#arr)"/>
+  <path class="conn" d="M 640 120 L 670 120" marker-end="url(#arr)"/>
+
+  <!-- ============ PHASE 2: DRAFT ============ -->
+  <rect class="phase-band" x="20"  y="230" width="1140" height="200" rx="10"/>
+  <text class="phase-num"   x="40"  y="278">2</text>
+  <text class="phase-label" x="40"  y="298">DRAFT</text>
+  <text class="step-body"   x="40"  y="320" style="font-size:11.5px">Minimum viable</text>
+  <text class="step-body"   x="40"  y="335" style="font-size:11.5px">skill — lean,</text>
+  <text class="step-body"   x="40"  y="350" style="font-size:11.5px">explain the why,</text>
+  <text class="step-body"   x="40"  y="365" style="font-size:11.5px">no premature</text>
+  <text class="step-body"   x="40"  y="380" style="font-size:11.5px">bundling.</text>
+
+  <rect class="step" x="170" y="260" width="280" height="150" rx="8"/>
+  <text class="step-title" x="184" y="284">Write SKILL.md</text>
+  <text class="step-body"  x="184" y="306">• Frontmatter: name + description</text>
+  <text class="step-body"  x="184" y="324">• "Pushy" description (combat</text>
+  <text class="step-body"  x="184" y="340">  undertriggering — name use cases)</text>
+  <text class="step-body"  x="184" y="358">• Body &lt; 500 lines</text>
+  <text class="step-body"  x="184" y="376">• Progressive disclosure: scripts/,</text>
+  <text class="step-body"  x="184" y="392">  references/, assets/</text>
+
+  <rect class="step" x="480" y="260" width="260" height="150" rx="8"/>
+  <text class="step-title" x="494" y="284">Define test prompts</text>
+  <text class="step-body"  x="494" y="306">• 2–3 realistic prompts</text>
+  <text class="step-body"  x="494" y="324">• Real user language — file paths,</text>
+  <text class="step-body"  x="494" y="340">  jargon, typos, backstory</text>
+  <text class="step-body"  x="494" y="358">• Save to evals/evals.json</text>
+  <text class="step-body"  x="494" y="376">• Assertions empty for now —</text>
+  <text class="step-body"  x="494" y="392">  draft them in Phase 3</text>
+
+  <rect class="perf" x="770" y="260" width="370" height="150" rx="8"/>
+  <text class="perf-title" x="784" y="282">⚡ OPTIMIZATION — WRITING STYLE</text>
+  <text class="perf-body"  x="784" y="304">Explain the <tspan font-style="italic">why</tspan> behind every instruction.</text>
+  <text class="perf-body"  x="784" y="322">Heavy ALWAYS / NEVER / MUST = yellow flag.</text>
+  <text class="perf-body"  x="784" y="340">Modern models read intent better than commands.</text>
+  <text class="perf-body"  x="784" y="358">Use theory of mind — keep it general, not</text>
+  <text class="perf-body"  x="784" y="376">narrowed to one example. Write a draft, look at</text>
+  <text class="perf-body"  x="784" y="394">it with fresh eyes, simplify.</text>
+
+  <path class="conn" d="M 450 335 L 480 335" marker-end="url(#arr)"/>
+
+  <!-- ============ PHASE 3: EVALUATE ============ -->
+  <rect class="phase-band" x="20"  y="450" width="1140" height="320" rx="10"/>
+  <text class="phase-num"   x="40"  y="498">3</text>
+  <text class="phase-label" x="40"  y="518">EVALUATE</text>
+  <text class="step-body"   x="40"  y="540" style="font-size:11.5px">The highest-</text>
+  <text class="step-body"   x="40"  y="555" style="font-size:11.5px">leverage phase —</text>
+  <text class="step-body"   x="40"  y="570" style="font-size:11.5px">parallel runs and</text>
+  <text class="step-body"   x="40"  y="585" style="font-size:11.5px">dead-time work</text>
+  <text class="step-body"   x="40"  y="600" style="font-size:11.5px">compound here.</text>
+
+  <!-- Parallel runs block -->
+  <rect class="step" x="170" y="480" width="320" height="160" rx="8"/>
+  <text class="step-title" x="184" y="504">Spawn ALL runs in one turn</text>
+  <text class="step-body"  x="184" y="526">For each test case, fire two subagents</text>
+  <text class="step-body"  x="184" y="542">simultaneously:</text>
+  <rect x="184" y="552" width="140" height="36" rx="5" fill="#eef4f9" stroke="#1e6091"/>
+  <text class="step-body" x="254" y="568" text-anchor="middle" style="font-weight:600;fill:#1e6091">with-skill</text>
+  <text class="step-body" x="254" y="582" text-anchor="middle" style="font-size:10px">→ with_skill/outputs/</text>
+  <rect x="336" y="552" width="140" height="36" rx="5" fill="#f0eef9" stroke="#4527a0"/>
+  <text class="step-body" x="406" y="568" text-anchor="middle" style="font-weight:600;fill:#4527a0">baseline</text>
+  <text class="step-body" x="406" y="582" text-anchor="middle" style="font-size:10px">→ without_skill/outputs/</text>
+  <text class="step-body" x="184" y="610">Write eval_metadata.json per case</text>
+  <text class="step-body" x="184" y="626">(descriptive name, prompt, assertions=[])</text>
+
+  <text class="pin" x="184" y="496" text-anchor="start">⚡</text>
+
+  <!-- Dead-time work -->
+  <rect class="perf" x="520" y="480" width="290" height="160" rx="8"/>
+  <text class="perf-title" x="534" y="502">⚡ OPTIMIZATION — DEAD TIME</text>
+  <text class="perf-body"  x="534" y="524">While subagents run, draft assertions:</text>
+  <text class="perf-body"  x="534" y="542">• Objective &amp; verifiable</text>
+  <text class="perf-body"  x="534" y="560">• Descriptive names (read clean in viewer)</text>
+  <text class="perf-body"  x="534" y="578">• Skip for subjective skills</text>
+  <text class="perf-body"  x="534" y="600">Then: write a programmatic grader script</text>
+  <text class="perf-body"  x="534" y="618">for anything checkable — faster &amp; reusable</text>
+  <text class="perf-body"  x="534" y="636">across iterations.</text>
+
+  <!-- Capture timing -->
+  <rect class="step" x="840" y="480" width="300" height="160" rx="8"/>
+  <text class="step-title" x="854" y="504">Capture on completion</text>
+  <text class="step-body"  x="854" y="526">As each subagent finishes:</text>
+  <text class="step-body"  x="854" y="544">• total_tokens + duration_ms</text>
+  <text class="step-body"  x="854" y="562">  → save to timing.json IMMEDIATELY</text>
+  <text class="step-body"  x="854" y="580">  (only opportunity — not persisted)</text>
+  <text class="step-body"  x="854" y="602">Grade outputs (script or grader agent)</text>
+  <text class="step-body"  x="854" y="620">→ grading.json with text/passed/evidence</text>
+
+  <!-- Aggregate + analyst -->
+  <rect class="step" x="170" y="660" width="500" height="90" rx="8"/>
+  <text class="step-title" x="184" y="684">Aggregate &amp; analyze</text>
+  <text class="step-body"  x="184" y="704">python -m scripts.aggregate_benchmark workspace/iteration-N → benchmark.json/.md</text>
+  <text class="step-body"  x="184" y="722">Analyst pass: non-discriminating assertions, high-variance evals,</text>
+  <text class="step-body"  x="184" y="738">time/token tradeoffs, surfacing patterns aggregate stats hide.</text>
+
+  <rect class="perf" x="690" y="660" width="450" height="90" rx="8"/>
+  <text class="perf-title" x="704" y="684">⚡ OPTIMIZATION — VIEWER BEFORE SELF-EVAL</text>
+  <text class="perf-body"  x="704" y="706">Launch generate_review.py with <tspan font-style="italic">--static</tspan> (Cowork) and hand the link</text>
+  <text class="perf-body"  x="704" y="724">to the human FIRST. Don't grade yourself before they look —</text>
+  <text class="perf-body"  x="704" y="742">their fresh eyes catch things your grading rubric misses.</text>
+
+  <path class="conn" d="M 490 560 L 520 560" marker-end="url(#arr)"/>
+  <path class="conn" d="M 810 560 L 840 560" marker-end="url(#arr)"/>
+  <path class="conn" d="M 420 640 L 420 660" marker-end="url(#arr)"/>
+  <path class="conn" d="M 700 700 L 690 700" marker-end="url(#arr)"/>
+
+  <!-- ============ PHASE 4: REVIEW & ITERATE ============ -->
+  <rect class="phase-band" x="20"  y="790" width="1140" height="340" rx="10"/>
+  <text class="phase-num"   x="40"  y="838">4</text>
+  <text class="phase-label" x="40"  y="858">REVIEW &amp; ITERATE</text>
+  <text class="step-body"   x="40"  y="880" style="font-size:11.5px">Heart of the loop.</text>
+  <text class="step-body"   x="40"  y="895" style="font-size:11.5px">Generalize from</text>
+  <text class="step-body"   x="40"  y="910" style="font-size:11.5px">feedback — don't</text>
+  <text class="step-body"   x="40"  y="925" style="font-size:11.5px">overfit to the</text>
+  <text class="step-body"   x="40"  y="940" style="font-size:11.5px">test set.</text>
+
+  <rect class="step" x="170" y="820" width="260" height="130" rx="8"/>
+  <text class="step-title" x="184" y="844">User reviews outputs</text>
+  <text class="step-body"  x="184" y="866">• Outputs tab: per-case prompt,</text>
+  <text class="step-body"  x="184" y="882">  files, prev iteration output</text>
+  <text class="step-body"  x="184" y="898">• Benchmark tab: pass rates, time,</text>
+  <text class="step-body"  x="184" y="914">  tokens, deltas</text>
+  <text class="step-body"  x="184" y="932">• Submit → feedback.json downloads</text>
+
+  <polygon class="gate" points="460,890 540,840 620,890 540,940"/>
+  <text class="gate-text" x="540" y="885" text-anchor="middle">Feedback</text>
+  <text class="gate-text" x="540" y="902" text-anchor="middle">empty or</text>
+  <text class="gate-text" x="540" y="919" text-anchor="middle">happy?</text>
+
+  <rect class="step" x="650" y="820" width="490" height="130" rx="8"/>
+  <text class="step-title" x="664" y="844">Improve the skill</text>
+  <text class="step-body"  x="664" y="866">1. <tspan font-weight="600">Generalize</tspan> — skill must work beyond these 2–3 cases</text>
+  <text class="step-body"  x="664" y="884">2. <tspan font-weight="600">Trim</tspan> — read transcripts, kill what isn't pulling weight</text>
+  <text class="step-body"  x="664" y="902">3. <tspan font-weight="600">Reframe</tspan> rigid MUSTs as explained <tspan font-style="italic">whys</tspan></text>
+  <text class="step-body"  x="664" y="920">4. <tspan font-weight="600">Bundle repeated work</tspan> — if all 3 runs wrote the same</text>
+  <text class="step-body"  x="664" y="938">    helper script, write it once into scripts/</text>
+
+  <!-- Iteration mechanics -->
+  <rect class="perf" x="170" y="970" width="500" height="140" rx="8"/>
+  <text class="perf-title" x="184" y="992">⚡ OPTIMIZATION — ITERATION HYGIENE</text>
+  <text class="perf-body"  x="184" y="1014">• New iteration → new <tspan font-family="monospace">iteration-N/</tspan> directory</text>
+  <text class="perf-body"  x="184" y="1032">• Rerun BOTH with-skill and baseline (parallel again)</text>
+  <text class="perf-body"  x="184" y="1050">• Pass <tspan font-family="monospace">--previous-workspace iteration-(N-1)</tspan> to viewer</text>
+  <text class="perf-body"  x="184" y="1068">  so user sees diffs &amp; their prior feedback inline</text>
+  <text class="perf-body"  x="184" y="1086">• Re-use grading scripts — they don't rot between iterations</text>
+  <text class="perf-body"  x="184" y="1104">• Use judgment: cap at meaningful improvement, not iteration count</text>
+
+  <rect class="step" x="690" y="970" width="450" height="140" rx="8"/>
+  <text class="step-title" x="704" y="994">Exit signals (any one)</text>
+  <text class="step-body"  x="704" y="1018">✓ User says they're happy</text>
+  <text class="step-body"  x="704" y="1038">✓ feedback.json all-empty (silence = approval)</text>
+  <text class="step-body"  x="704" y="1058">✓ Two iterations with no meaningful gain</text>
+  <text class="step-body"  x="704" y="1080">Then: optionally expand test set + run at larger scale</text>
+  <text class="step-body"  x="704" y="1098">before moving to polish.</text>
+
+  <!-- arrows + loop -->
+  <path class="conn" d="M 430 885 L 460 885" marker-end="url(#arr)"/>
+  <path class="conn" d="M 620 885 L 650 885" marker-end="url(#arr)"/>
+  <text class="gate-text" x="635" y="877" style="font-size:11px;fill:#b54708">no</text>
+
+  <!-- Loop arrow back from "Improve" up to Phase 3 -->
+  <path class="loop" d="M 895 820 C 895 790, 900 770, 700 770 L 320 770 L 320 645" marker-end="url(#loopArr)"/>
+  <text class="step-body" x="600" y="763" style="fill:#1e6091;font-weight:600">↻ rerun → iteration-N+1</text>
+
+  <!-- ============ PHASE 5: POLISH & SHIP ============ -->
+  <rect class="phase-band" x="20"  y="1150" width="1140" height="460" rx="10"/>
+  <text class="phase-num"   x="40"  y="1198">5</text>
+  <text class="phase-label" x="40"  y="1218">POLISH &amp; SHIP</text>
+  <text class="step-body"   x="40"  y="1240" style="font-size:11.5px">Only after the</text>
+  <text class="step-body"   x="40"  y="1255" style="font-size:11.5px">skill is solid —</text>
+  <text class="step-body"   x="40"  y="1270" style="font-size:11.5px">tune triggering,</text>
+  <text class="step-body"   x="40"  y="1285" style="font-size:11.5px">then package.</text>
+
+  <!-- Description optimization (top row) -->
+  <rect class="step" x="170" y="1180" width="290" height="150" rx="8"/>
+  <text class="step-title" x="184" y="1204">Build trigger eval set</text>
+  <text class="step-body"  x="184" y="1226">20 realistic queries:</text>
+  <text class="step-body"  x="184" y="1244">• 8–10 should-trigger (varied phrasings,</text>
+  <text class="step-body"  x="184" y="1260">  formal &amp; casual, file paths, typos)</text>
+  <text class="step-body"  x="184" y="1278">• 8–10 should-NOT-trigger</text>
+  <text class="step-body"  x="184" y="1294">  (near-misses — share keywords but</text>
+  <text class="step-body"  x="184" y="1310">  actually need something else)</text>
+
+  <rect class="step" x="480" y="1180" width="290" height="150" rx="8"/>
+  <text class="step-title" x="494" y="1204">User signs off</text>
+  <text class="step-body"  x="494" y="1226">Render assets/eval_review.html</text>
+  <text class="step-body"  x="494" y="1244">in their browser:</text>
+  <text class="step-body"  x="494" y="1262">• Edit queries</text>
+  <text class="step-body"  x="494" y="1278">• Toggle should_trigger</text>
+  <text class="step-body"  x="494" y="1294">• Add / remove entries</text>
+  <text class="step-body"  x="494" y="1312">• Export → eval_set.json</text>
+
+  <rect class="step" x="790" y="1180" width="350" height="150" rx="8"/>
+  <text class="step-title" x="804" y="1204">Run optimization loop</text>
+  <text class="step-body"  x="804" y="1226">python -m scripts.run_loop \</text>
+  <text class="step-body"  x="804" y="1244">  --eval-set ... --skill-path ... \</text>
+  <text class="step-body"  x="804" y="1262">  --model &lt;session model&gt; --max-iterations 5</text>
+  <text class="step-body"  x="804" y="1286">• 3 runs per query (reliable trigger rate)</text>
+  <text class="step-body"  x="804" y="1302">• 60/40 train/test split (avoid overfit)</text>
+  <text class="step-body"  x="804" y="1318">• Returns best_description by TEST score</text>
+
+  <!-- Apply + Package row -->
+  <rect class="step" x="170" y="1360" width="290" height="120" rx="8"/>
+  <text class="step-title" x="184" y="1384">Apply best description</text>
+  <text class="step-body"  x="184" y="1406">Update SKILL.md frontmatter</text>
+  <text class="step-body"  x="184" y="1424">with best_description from JSON.</text>
+  <text class="step-body"  x="184" y="1444">Show before/after diff and</text>
+  <text class="step-body"  x="184" y="1462">scores to user.</text>
+
+  <rect class="step" x="480" y="1360" width="290" height="120" rx="8"/>
+  <text class="step-title" x="494" y="1384">Package</text>
+  <text class="step-body"  x="494" y="1406">python -m scripts.package_skill \</text>
+  <text class="step-body"  x="494" y="1424">  &lt;path/to/skill-folder&gt;</text>
+  <text class="step-body"  x="494" y="1444">→ produces .skill file</text>
+  <text class="step-body"  x="494" y="1462">(zipped skill directory)</text>
+
+  <rect class="step" x="790" y="1360" width="350" height="120" rx="8"/>
+  <text class="step-title" x="804" y="1384">Present to user</text>
+  <text class="step-body"  x="804" y="1406">Call present_files with the .skill path.</text>
+  <text class="step-body"  x="804" y="1424">User clicks "Save skill" → installed</text>
+  <text class="step-body"  x="804" y="1442">into their Claude environment.</text>
+  <text class="step-body"  x="804" y="1466" style="font-style:italic;fill:#1e6091">Done.</text>
+
+  <!-- Performance pin for desc opt -->
+  <rect class="perf" x="170" y="1510" width="970" height="80" rx="8"/>
+  <text class="perf-title" x="184" y="1532">⚡ OPTIMIZATION — DESCRIPTION TUNING LAST, NOT FIRST</text>
+  <text class="perf-body"  x="184" y="1554">Triggering accuracy is a description problem, not a skill-body problem. Doing it before the skill is solid wastes cycles —</text>
+  <text class="perf-body"  x="184" y="1572">you'll just re-tune after every body change. Skill content also affects what queries should trigger, so let it stabilize first.</text>
+
+  <!-- arrows polish row -->
+  <path class="conn" d="M 460 1255 L 480 1255" marker-end="url(#arr)"/>
+  <path class="conn" d="M 770 1255 L 790 1255" marker-end="url(#arr)"/>
+  <path class="conn" d="M 315 1330 L 315 1360" marker-end="url(#arr)"/>
+  <path class="conn" d="M 460 1420 L 480 1420" marker-end="url(#arr)"/>
+  <path class="conn" d="M 770 1420 L 790 1420" marker-end="url(#arr)"/>
+
+  <!-- inter-phase arrows -->
+  <path class="conn" d="M 590 210 L 590 260" marker-end="url(#arr)"/>
+  <path class="conn" d="M 420 430 L 420 480" marker-end="url(#arr)"/>
+  <path class="conn" d="M 420 770 L 300 770 L 300 820" marker-end="url(#arr)"/>
+  <path class="conn" d="M 600 1110 L 600 1180" marker-end="url(#arr)"/>
+  <text class="out" x="610" y="1145">when user is happy →</text>
+
+</svg>
+
+<div class="notes">
+  <strong>How to read this:</strong> Left column = phase narrative, center column = the actual steps the skill-creator runs through, right column (orange) = the moves that materially raise output quality per unit of time. The blue dashed arrow is the inner iteration loop — most of the value lives in Phases 3–4 going round multiple times. Phase 5 is a one-shot finisher that should not start until the loop has converged.
+</div>
+</div>
+</body>
+</html>

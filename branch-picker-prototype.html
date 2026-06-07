@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sub-Skill Team Picker — Prototype</title>
+<style>
+  :root {
+    --bg: #fafaf7;
+    --ink: #1f1f1f;
+    --muted: #5c5c5c;
+    --line: #d4d4d0;
+    --panel: #ffffff;
+    --stroke: #c9c9c4;
+    --accent: #b54708;
+    --accent-bg: #fff5ec;
+    --gate: #2e7d32;
+    --gate-bg: #ecf6ec;
+    --warn: #b54708;
+    --warn-bg: #fff5ec;
+    --pick: #1e6091;
+    --pick-bg: #eaf1f7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: var(--bg); color: var(--ink);
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; font-weight: 600; }
+  .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 18px; line-height: 1.5; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .panel { background: var(--panel); border: 1px solid var(--stroke); border-radius: 10px; padding: 16px; }
+  .panel h2 { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted);
+              margin: 0 0 12px; text-transform: uppercase; }
+
+  /* Left panel */
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .preset-btn { padding: 5px 10px; font-size: 12px; border: 1px solid var(--stroke);
+                background: #f3f1e9; border-radius: 14px; cursor: pointer; color: var(--ink); }
+  .preset-btn:hover { background: #ebe9e0; }
+  textarea { width: 100%; min-height: 140px; border: 1px solid var(--stroke); border-radius: 6px;
+             padding: 10px; font-family: inherit; font-size: 13px; resize: vertical; color: var(--ink);
+             background: #fcfcf9; }
+  textarea:focus { outline: 2px solid var(--pick); outline-offset: -1px; }
+
+  .gate-row { margin-top: 14px; display: flex; gap: 10px; align-items: center; }
+  .gate-label { font-size: 12px; color: var(--muted); margin-right: 6px; }
+  .gate-btn { padding: 6px 12px; font-size: 12.5px; border: 1px solid var(--stroke);
+              background: #fff; border-radius: 6px; cursor: pointer; color: var(--ink); }
+  .gate-btn.active { background: var(--gate-bg); border-color: var(--gate); color: #1f3f1f; font-weight: 600; }
+
+  .branch-row { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .branch-btn { flex: 1; min-width: 150px; padding: 12px 14px; border: 1.5px solid var(--stroke);
+                background: #fff; border-radius: 8px; cursor: pointer; color: var(--ink); text-align: left; }
+  .branch-btn:hover { border-color: var(--pick); }
+  .branch-btn.active { background: var(--pick-bg); border-color: var(--pick); }
+  .branch-btn .b-key { font-weight: 700; font-size: 14px; color: var(--pick); }
+  .branch-btn .b-title { font-size: 12.5px; color: var(--ink); display: block; margin-top: 2px; }
+  .branch-btn .b-sub { font-size: 11.5px; color: var(--muted); display: block; margin-top: 3px; line-height: 1.35; }
+
+  /* Right panel: roster */
+  .roster-empty { color: var(--muted); font-size: 13px; font-style: italic; padding: 16px 0; }
+  .roster-group { border-top: 1px dashed var(--line); padding-top: 12px; margin-top: 12px; }
+  .roster-group:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+  .roster-group h3 { font-size: 12px; font-weight: 700; color: var(--pick); margin: 0 0 8px;
+                     text-transform: uppercase; letter-spacing: 0.05em; }
+  .specialist { background: #fcfcf9; border: 1px solid var(--stroke); border-radius: 6px;
+                padding: 9px 12px; margin-bottom: 6px; display: flex; align-items: start;
+                justify-content: space-between; gap: 10px; }
+  .specialist .s-name { font-weight: 600; font-size: 13px; }
+  .specialist .s-why { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+  .specialist .s-tag { display: inline-block; font-size: 10.5px; padding: 1px 6px; border-radius: 8px;
+                       background: #f0efe9; color: var(--muted); margin-left: 6px; vertical-align: middle; }
+  .specialist .s-tag.default { background: var(--gate-bg); color: var(--gate); }
+  .specialist .s-tag.deferred { background: #f0efe9; color: var(--muted); }
+  .remove-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px;
+                line-height: 1; padding: 0 4px; flex-shrink: 0; }
+  .remove-btn:hover { color: var(--warn); }
+
+  .warning { background: var(--warn-bg); border: 1px solid #f3b378; border-radius: 6px;
+             padding: 10px 12px; margin-top: 10px; font-size: 12.5px; color: #4a3318; }
+  .warning .w-title { font-weight: 700; color: var(--warn); font-size: 11.5px; letter-spacing: 0.04em;
+                      text-transform: uppercase; margin-bottom: 4px; }
+
+  .signal-strip { margin-top: 14px; padding: 10px 12px; background: #f5f4ed; border-radius: 6px;
+                  font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .signal-strip code { background: #fff; padding: 1px 5px; border-radius: 3px; color: var(--ink); }
+  .signal-strip .sig-label { font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+                             font-size: 10.5px; color: var(--ink); }
+
+  .stats { margin-top: 12px; font-size: 11.5px; color: var(--muted); display: flex; gap: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Sub-Skill Team Picker — Prototype</h1>
+  <div class="sub">Paste a Phase 1 intent, choose one or more top-level branches, the picker reads signals from the intent and proposes a roster. Click <code>×</code> to remove anyone; warnings surface when essentials get dropped.</div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Phase 1 Intent</h2>
+      <div class="presets" id="presets"></div>
+      <textarea id="intent" placeholder="Paste or type the skill intent here..."></textarea>
+
+      <div class="gate-row">
+        <span class="gate-label">Pause prompt:</span>
+        <button class="gate-btn" data-gate="single">Single skill</button>
+        <button class="gate-btn active" data-gate="team">Team of specialists</button>
+        <button class="gate-btn" data-gate="defer">Defer decision</button>
+      </div>
+
+      <div class="branch-row" id="branches">
+        <button class="branch-btn" data-branch="A">
+          <span class="b-key">A</span>
+          <span class="b-title">Build team</span>
+          <span class="b-sub">specialists who construct the skill</span>
+        </button>
+        <button class="branch-btn" data-branch="B">
+          <span class="b-key">B</span>
+          <span class="b-title">Functional sub-skills</span>
+          <span class="b-sub">pieces of the runtime</span>
+        </button>
+        <button class="branch-btn" data-branch="C">
+          <span class="b-key">C</span>
+          <span class="b-title">Domain variants</span>
+          <span class="b-sub">splits by platform / audience / etc</span>
+        </button>
+      </div>
+
+      <div class="signal-strip" id="signals" style="display:none">
+        <span class="sig-label">Signals matched in intent</span>
+        <div id="signals-body" style="margin-top:4px"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Proposed Roster</h2>
+      <div id="roster" class="roster-empty">Pick a branch above to see the proposed team.</div>
+      <div id="warnings"></div>
+      <div class="stats" id="stats"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ====================== CATALOG & SIGNALS ======================
+
+const PRESETS = [
+  {
+    name: "Quest AI concierge",
+    intent: "AI concierge for Quest Apartment Hotels across ~163 ANZ properties, both voice and web chat channels. Handles booking inquiries and on-property requests, integrates with their PMS, must run in client's Snowflake tenancy on AWS Sydney with row-level access control and tenant isolation. Multi-turn agent loop, must explain what it did when asked."
+  },
+  {
+    name: "FieldIntel AFL",
+    intent: "Coaching intelligence tool that ingests AFL match data and video markers, detects tactical patterns across games, surfaces statistically significant insights to coaches in plain language. Single-shot per match, no multi-turn. Coaches and analysts are the audience."
+  },
+  {
+    name: "Cortex agent skill",
+    intent: "Skill that lets client MCP servers answer natural-language questions over their Snowflake tenancy using Cortex Agents with a semantic layer. Must respect RBAC and produce defensible SQL with answer grounding. Different clients run on AWS or Azure data planes. Cortex Search + dynamic tables for freshness. Pipeline ingests source data into the semantic layer."
+  },
+  {
+    name: "AEDC web app",
+    intent: "Maintain the AEDC custom Microsoft-stack web app — .NET backend, Angular frontend. Serves education researchers and government audiences. Needs to handle 14 years of data evolution carefully, regulated data including PII on children, ANZ jurisdiction."
+  },
+  {
+    name: "Intelligence Node",
+    intent: "Method skill for structuring discovery engagements across hospitality, education, and financial-services clients. Stages: discovery, build, operate. Produces a data architecture proposal at the end. Different industries need different question banks. Output read by execs and engineers."
+  }
+];
+
+const BRANCH_A_CATALOG = {
+  "body-author":      { name: "Body author",                    role: "default",   why: "every skill needs SKILL.md written" },
+  "test-designer":    { name: "Test designer",                  role: "default",   why: "every skill needs realistic eval prompts" },
+  "schema-designer":  { name: "Schema & data-model designer",   role: "data-arch", signals: ["schema","table","data model","rbac","governance","tenancy","semantic layer","data architecture","entities","relationships","isolation"] },
+  "data-flow":        { name: "Data-flow designer",             role: "data-eng",  signals: ["pipeline","etl","ingest","stream","cortex search","dynamic table","load","transform","snowpark","freshness"] },
+  "algorithm":        { name: "Algorithm & computation designer", role: "algo",    signals: ["agent","loop","decision","query plan","logic","algorithm","cortex agent","branching","multi-turn","reasoning"] },
+  "quantitative":     { name: "Quantitative reasoner",          role: "math",      signals: ["statistic","statistical","forecast","probability","predict","score","rank","regression","ml model","significance","tactical pattern"] },
+  "performance":      { name: "Performance tuner",              role: "perf",      signals: ["cost","latency","scale","warehouse size","index","optimize","performance","throughput"] },
+  "researcher":       { name: "Context researcher",             role: "research",  signals: ["mcp","external","api","docs","documentation","look up","third-party"] },
+  "grader":           { name: "Output grader",                  role: "qa",        signals: ["verify","check","must produce","correctness","defensible","accurate","grounding"] },
+  "packager":         { name: "Release packager",               role: "ops",       why: "deferred to Phase 5", deferred: true },
+  "desc-tuner":       { name: "Description tuner",              role: "ops",       why: "deferred to Phase 5", deferred: true }
+};
+const BRANCH_A_DEFAULTS = ["body-author","test-designer"];
+const BRANCH_A_DEFERRED = ["packager","desc-tuner"];
+
+const BRANCH_B_CATALOG = {
+  "transformation":  { name: "Transformation core",  role: "default",   why: "the central operation the skill exists to perform" },
+  "input-handler":   { name: "Input handler",        signals: ["parse","file","ingest","format","upload","raw data","input","data source"] },
+  "output-renderer": { name: "Output renderer",      signals: ["produce","generate","render","output","create","build a","deliver","proposal","report","sql"] },
+  "quality-validator":{ name: "Quality validator",   signals: ["verify","validate","check","correctness","must be","defensible","accurate","grounding"] },
+  "recovery":        { name: "Recovery handler",     signals: ["fallback","missing","graceful","degraded","partial","fail","retry"] },
+  "narrator":        { name: "Result narrator",      signals: ["explain","summarize","narrate","plain language","describe","why it did","report back"] },
+  "state-tracker":   { name: "State tracker",        signals: ["multi-turn","session","agent","memory","context","conversation","loop","stateful"] },
+  "router":          { name: "Decision router",      signals: ["branch","mode","different paths","conditional","depending on","route","dispatch","switch"] },
+  "guardian":        { name: "Access guardian",      signals: ["tenancy","permission","access","pii","rbac","sensitive","regulated","redact","isolation","row-level"] }
+};
+const BRANCH_B_DEFAULTS = ["transformation"];
+
+const BRANCH_C_AXES = {
+  "per-platform":    { name: "Per-platform variants",    desc: "cloud: AWS / GCP / Azure / on-prem",                   signals: ["aws","gcp","azure","on-prem"] },
+  "per-stack":       { name: "Per-stack variants",       desc: "build stack: .NET / React / Python / Snowpark",        signals: [".net","react","python","snowpark","angular","node","java"] },
+  "per-data-source": { name: "Per-data-source variants", desc: "data plane: Snowflake / Postgres / S3 / Iceberg",      signals: ["snowflake","postgres","s3","iceberg","redshift","bigquery","databricks"] },
+  "per-channel":     { name: "Per-channel variants",     desc: "interface: voice / email / web / MCP / SMS",           signals: ["voice","email","web","chat","sms","mcp","phone"] },
+  "per-audience":    { name: "Per-audience variants",    desc: "reader: exec / engineer / customer / regulator",       signals: ["exec","engineer","customer","user","regulator","coach","researcher","analyst","government"] },
+  "per-region":      { name: "Per-region variants",      desc: "jurisdiction: ANZ / US / EU — language, privacy",      signals: ["anz","us","eu","apac","australia","singapore","malaysia","uk","asia","sydney"] },
+  "per-industry":    { name: "Per-industry variants",    desc: "vertical: hospitality / education / financial / etc",  signals: ["hospitality","education","financial","healthcare","hotels","schools","banks","government"] },
+  "per-sensitivity": { name: "Per-sensitivity variants", desc: "data class: public / internal / PII / regulated",      signals: ["pii","regulated","apra","gdpr","hipaa","confidential","sensitive"], triggerOnAny: true },
+  "per-lifecycle":   { name: "Per-lifecycle variants",   desc: "stage: discovery / build / operate / decommission",    signals: ["discovery","build","operate","decommission","production","poc","pilot"] }
+};
+
+const MAX_SPECIALISTS = 5;
+const MAX_AXES = 2;
+
+// ====================== STATE ======================
+
+const state = {
+  intent: "",
+  gate: "team",
+  branches: new Set(),
+  removed: new Set()
+};
+
+// ====================== PICKER LOGIC ======================
+
+function findHits(text, signals) {
+  const lower = text.toLowerCase();
+  return signals.filter(s => lower.includes(s));
+}
+
+function pickBranchA(intent) {
+  const proposed = [];
+  // defaults
+  BRANCH_A_DEFAULTS.forEach(id => {
+    const item = BRANCH_A_CATALOG[id];
+    proposed.push({ id, name: item.name, why: item.why, isDefault: true, hits: [] });
+  });
+  // signal-driven
+  const candidates = [];
+  Object.entries(BRANCH_A_CATALOG).forEach(([id, item]) => {
+    if (item.role === "default" || item.deferred) return;
+    if (!item.signals) return;
+    const hits = findHits(intent, item.signals);
+    if (hits.length > 0) {
+      candidates.push({ id, name: item.name, hits, score: hits.length });
+    }
+  });
+  candidates.sort((a, b) => b.score - a.score);
+  const remaining = MAX_SPECIALISTS - proposed.length;
+  candidates.slice(0, remaining).forEach(c => {
+    proposed.push({ id: c.id, name: c.name, why: `matched ${c.hits.map(h=>`"${h}"`).join(", ")} in intent`, isDefault: false, hits: c.hits });
+  });
+  // deferred shown for awareness
+  const deferred = BRANCH_A_DEFERRED.map(id => ({ id, name: BRANCH_A_CATALOG[id].name, why: BRANCH_A_CATALOG[id].why, deferred: true }));
+  return { proposed, deferred, dropped: candidates.slice(remaining) };
+}
+
+function pickBranchB(intent) {
+  const proposed = [];
+  BRANCH_B_DEFAULTS.forEach(id => {
+    const item = BRANCH_B_CATALOG[id];
+    proposed.push({ id, name: item.name, why: item.why, isDefault: true, hits: [] });
+  });
+  const candidates = [];
+  Object.entries(BRANCH_B_CATALOG).forEach(([id, item]) => {
+    if (item.role === "default") return;
+    if (!item.signals) return;
+    const hits = findHits(intent, item.signals);
+    if (hits.length > 0) candidates.push({ id, name: item.name, hits, score: hits.length });
+  });
+  candidates.sort((a, b) => b.score - a.score);
+  const remaining = MAX_SPECIALISTS - proposed.length;
+  candidates.slice(0, remaining).forEach(c => {
+    proposed.push({ id: c.id, name: c.name, why: `matched ${c.hits.map(h=>`"${h}"`).join(", ")}`, isDefault: false, hits: c.hits });
+  });
+  return { proposed, dropped: candidates.slice(remaining) };
+}
+
+function pickBranchC(intent) {
+  const triggered = [];
+  Object.entries(BRANCH_C_AXES).forEach(([id, axis]) => {
+    const hits = findHits(intent, axis.signals);
+    const threshold = axis.triggerOnAny ? 1 : 2;
+    if (hits.length >= threshold) {
+      triggered.push({ id, name: axis.name, desc: axis.desc, hits, score: hits.length });
+    }
+  });
+  triggered.sort((a, b) => b.score - a.score);
+  const proposed = triggered.slice(0, MAX_AXES).map(t => ({
+    id: t.id, name: t.name,
+    why: `${t.desc} — matched ${t.hits.map(h=>`"${h}"`).join(", ")}`,
+    hits: t.hits
+  }));
+  const overflow = triggered.slice(MAX_AXES);
+  return { proposed, overflow };
+}
+
+// ====================== RENDER ======================
+
+function render() {
+  // signals strip
+  const sigEl = document.getElementById("signals");
+  const sigBody = document.getElementById("signals-body");
+  if (state.intent.trim() && state.branches.size > 0) {
+    sigEl.style.display = "block";
+    sigBody.innerHTML = buildSignalSummary();
+  } else {
+    sigEl.style.display = "none";
+  }
+
+  const rosterEl = document.getElementById("roster");
+  const warnEl = document.getElementById("warnings");
+  const statsEl = document.getElementById("stats");
+  warnEl.innerHTML = "";
+  statsEl.innerHTML = "";
+
+  if (!state.intent.trim()) {
+    rosterEl.className = "roster-empty";
+    rosterEl.textContent = "Paste an intent above, then pick a branch.";
+    return;
+  }
+  if (state.branches.size === 0) {
+    rosterEl.className = "roster-empty";
+    rosterEl.textContent = "Pick a branch (A / B / C) to see the proposed team.";
+    return;
+  }
+  if (state.gate !== "team") {
+    rosterEl.className = "roster-empty";
+    rosterEl.textContent = state.gate === "single"
+      ? "Pause prompt set to \"Single skill\" — no team decomposition. Proceed to Phase 2 as drafted."
+      : "Pause prompt set to \"Defer\" — draft monolith first, decompose only if pain shows up in Phase 4.";
+    return;
+  }
+
+  rosterEl.className = "";
+  rosterEl.innerHTML = "";
+  let totalCount = 0;
+  let warnings = [];
+
+  if (state.branches.has("A")) {
+    const { proposed, deferred, dropped } = pickBranchA(state.intent);
+    const visible = proposed.filter(p => !state.removed.has("A:" + p.id));
+    totalCount += visible.length;
+    rosterEl.appendChild(renderGroup("Branch A — Build team", visible.concat(deferred), "A"));
+    // warn if essential default removed
+    BRANCH_A_DEFAULTS.forEach(id => {
+      if (state.removed.has("A:" + id)) {
+        warnings.push(`Removed essential default <strong>${BRANCH_A_CATALOG[id].name}</strong> — without this the skill has no home for ${id === "body-author" ? "the SKILL.md itself" : "eval prompts"}.`);
+      }
+    });
+    if (dropped.length > 0) {
+      warnings.push(`Branch A cap reached (${MAX_SPECIALISTS}). Dropped: ${dropped.map(d => d.name).join(", ")}. Increase cap manually if all are load-bearing.`);
+    }
+  }
+
+  if (state.branches.has("B")) {
+    const { proposed, dropped } = pickBranchB(state.intent);
+    const visible = proposed.filter(p => !state.removed.has("B:" + p.id));
+    totalCount += visible.length;
+    if (visible.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "roster-group";
+      empty.innerHTML = "<h3>Branch B — Functional sub-skills</h3><div style='font-size:12.5px;color:var(--muted);font-style:italic'>No signals matched beyond the default core. Functional decomposition may not be needed here.</div>";
+      rosterEl.appendChild(empty);
+    } else {
+      rosterEl.appendChild(renderGroup("Branch B — Functional sub-skills", visible, "B"));
+    }
+    if (state.removed.has("B:transformation")) {
+      warnings.push(`Removed <strong>Transformation core</strong> — every functional decomposition needs one.`);
+    }
+    if (dropped.length > 0) {
+      warnings.push(`Branch B cap reached. Dropped: ${dropped.map(d => d.name).join(", ")}.`);
+    }
+  }
+
+  if (state.branches.has("C")) {
+    const { proposed, overflow } = pickBranchC(state.intent);
+    const visible = proposed.filter(p => !state.removed.has("C:" + p.id));
+    totalCount += visible.length;
+    if (visible.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "roster-group";
+      empty.innerHTML = "<h3>Branch C — Domain variants</h3><div style='font-size:12.5px;color:var(--muted);font-style:italic'>No axis triggered (needs 2+ hits, or any hit on sensitivity). The skill looks single-context — no variants needed.</div>";
+      rosterEl.appendChild(empty);
+    } else {
+      rosterEl.appendChild(renderGroup("Branch C — Domain variants", visible, "C"));
+    }
+    if (overflow.length > 0) {
+      warnings.push(`Branch C: more than ${MAX_AXES} axes lit up (also: ${overflow.map(o=>o.name).join(", ")}). Combinatorial explosion risk — pick the dominant ${MAX_AXES} and absorb the rest as conditional branches inside each variant's body.`);
+    }
+  }
+
+  // cross-branch overlap warning
+  if (state.branches.has("A") && state.branches.has("B") && state.branches.has("C")) {
+    const intentLower = state.intent.toLowerCase();
+    const tenancySignal = ["tenancy","rbac","pii","regulated","access"].some(s => intentLower.includes(s));
+    if (tenancySignal) {
+      warnings.push(`<strong>Overlap flagged:</strong> tenancy/access concerns appear in all three branches (A's Schema designer, B's Access guardian, C's Per-sensitivity). Pick one home for it or accept that three pieces will need to stay in sync.`);
+    }
+  }
+
+  // render warnings
+  warnings.forEach(w => {
+    const el = document.createElement("div");
+    el.className = "warning";
+    el.innerHTML = `<div class="w-title">⚠ ${state.branches.size > 1 ? "Picker note" : "Picker note"}</div>${w}`;
+    warnEl.appendChild(el);
+  });
+
+  statsEl.innerHTML = `<span>${totalCount} specialist${totalCount===1?"":"s"} proposed</span><span>${state.branches.size} branch${state.branches.size===1?"":"es"} active</span><span>${state.removed.size} removed</span>`;
+}
+
+function renderGroup(title, items, branchKey) {
+  const wrap = document.createElement("div");
+  wrap.className = "roster-group";
+  const h = document.createElement("h3");
+  h.textContent = title;
+  wrap.appendChild(h);
+  items.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "specialist";
+    const tag = item.deferred ? '<span class="s-tag deferred">deferred</span>'
+              : item.isDefault ? '<span class="s-tag default">default</span>'
+              : '';
+    row.innerHTML = `
+      <div>
+        <span class="s-name">${item.name}</span>${tag}
+        <div class="s-why">${item.why}</div>
+      </div>
+      ${item.deferred ? '' : `<button class="remove-btn" data-rm="${branchKey}:${item.id}" title="Remove from team">×</button>`}
+    `;
+    wrap.appendChild(row);
+  });
+  return wrap;
+}
+
+function buildSignalSummary() {
+  const lower = state.intent.toLowerCase();
+  const matched = [];
+  if (state.branches.has("A")) {
+    Object.entries(BRANCH_A_CATALOG).forEach(([id, item]) => {
+      if (!item.signals) return;
+      const h = findHits(state.intent, item.signals);
+      if (h.length) matched.push(`<code>A:${item.name}</code> ← ${h.join(", ")}`);
+    });
+  }
+  if (state.branches.has("B")) {
+    Object.entries(BRANCH_B_CATALOG).forEach(([id, item]) => {
+      if (!item.signals) return;
+      const h = findHits(state.intent, item.signals);
+      if (h.length) matched.push(`<code>B:${item.name}</code> ← ${h.join(", ")}`);
+    });
+  }
+  if (state.branches.has("C")) {
+    Object.entries(BRANCH_C_AXES).forEach(([id, axis]) => {
+      const h = findHits(state.intent, axis.signals);
+      const threshold = axis.triggerOnAny ? 1 : 2;
+      if (h.length >= threshold) matched.push(`<code>C:${axis.name}</code> ← ${h.join(", ")}`);
+    });
+  }
+  return matched.length ? matched.join("<br>") : "<em>no signals matched — try a more specific intent or different branch</em>";
+}
+
+// ====================== WIRE UP ======================
+
+function init() {
+  // presets
+  const presetEl = document.getElementById("presets");
+  PRESETS.forEach(p => {
+    const btn = document.createElement("button");
+    btn.className = "preset-btn";
+    btn.textContent = p.name;
+    btn.onclick = () => {
+      document.getElementById("intent").value = p.intent;
+      state.intent = p.intent;
+      state.removed.clear();
+      render();
+    };
+    presetEl.appendChild(btn);
+  });
+
+  document.getElementById("intent").addEventListener("input", e => {
+    state.intent = e.target.value;
+    state.removed.clear();
+    render();
+  });
+
+  document.querySelectorAll(".gate-btn").forEach(b => {
+    b.onclick = () => {
+      state.gate = b.dataset.gate;
+      document.querySelectorAll(".gate-btn").forEach(x => x.classList.toggle("active", x === b));
+      render();
+    };
+  });
+
+  document.querySelectorAll(".branch-btn").forEach(b => {
+    b.onclick = () => {
+      const k = b.dataset.branch;
+      if (state.branches.has(k)) state.branches.delete(k);
+      else state.branches.add(k);
+      b.classList.toggle("active", state.branches.has(k));
+      render();
+    };
+  });
+
+  // delegated remove
+  document.getElementById("roster").addEventListener("click", e => {
+    if (e.target.classList.contains("remove-btn")) {
+      state.removed.add(e.target.dataset.rm);
+      render();
+    }
+  });
+
+  render();
+}
+init();
+</script>
+</body>
+</html>

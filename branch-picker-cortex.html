@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sub-Skill Team Picker — Cortex AI_CLASSIFY</title>
+<style>
+  :root {
+    --bg: #fafaf7;
+    --ink: #1f1f1f;
+    --muted: #5c5c5c;
+    --line: #d4d4d0;
+    --panel: #ffffff;
+    --stroke: #c9c9c4;
+    --accent: #b54708;
+    --accent-bg: #fff5ec;
+    --gate: #2e7d32;
+    --gate-bg: #ecf6ec;
+    --warn: #b54708;
+    --warn-bg: #fff5ec;
+    --pick: #1e6091;
+    --pick-bg: #eaf1f7;
+    --cortex: #29b5e8; /* Snowflake brand-ish */
+    --cortex-bg: #e6f6fc;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: var(--bg); color: var(--ink);
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 10px; background: var(--cortex-bg);
+           color: #0b6f93; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+  .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 18px; line-height: 1.5; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .panel { background: var(--panel); border: 1px solid var(--stroke); border-radius: 10px; padding: 16px; }
+  .panel h2 { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted);
+              margin: 0 0 12px; text-transform: uppercase; }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .preset-btn { padding: 5px 10px; font-size: 12px; border: 1px solid var(--stroke);
+                background: #f3f1e9; border-radius: 14px; cursor: pointer; color: var(--ink); }
+  .preset-btn:hover { background: #ebe9e0; }
+  textarea { width: 100%; min-height: 140px; border: 1px solid var(--stroke); border-radius: 6px;
+             padding: 10px; font-family: inherit; font-size: 13px; resize: vertical; color: var(--ink);
+             background: #fcfcf9; }
+  textarea:focus { outline: 2px solid var(--pick); outline-offset: -1px; }
+
+  .gate-row { margin-top: 14px; display: flex; gap: 10px; align-items: center; }
+  .gate-label { font-size: 12px; color: var(--muted); margin-right: 6px; }
+  .gate-btn { padding: 6px 12px; font-size: 12.5px; border: 1px solid var(--stroke);
+              background: #fff; border-radius: 6px; cursor: pointer; color: var(--ink); }
+  .gate-btn.active { background: var(--gate-bg); border-color: var(--gate); color: #1f3f1f; font-weight: 600; }
+
+  .branch-row { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .branch-btn { flex: 1; min-width: 150px; padding: 12px 14px; border: 1.5px solid var(--stroke);
+                background: #fff; border-radius: 8px; cursor: pointer; color: var(--ink); text-align: left; }
+  .branch-btn:hover { border-color: var(--pick); }
+  .branch-btn.active { background: var(--pick-bg); border-color: var(--pick); }
+  .branch-btn .b-key { font-weight: 700; font-size: 14px; color: var(--pick); }
+  .branch-btn .b-title { font-size: 12.5px; color: var(--ink); display: block; margin-top: 2px; }
+  .branch-btn .b-sub { font-size: 11.5px; color: var(--muted); display: block; margin-top: 3px; line-height: 1.35; }
+
+  .run-row { margin-top: 14px; display: flex; gap: 10px; align-items: center; }
+  .run-btn { padding: 8px 18px; background: var(--cortex); color: white; border: none;
+             border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .run-btn:hover { background: #1a9ec9; }
+  .run-btn:disabled { background: #aaa; cursor: not-allowed; }
+  .run-status { font-size: 12px; color: var(--muted); }
+
+  .roster-empty { color: var(--muted); font-size: 13px; font-style: italic; padding: 16px 0; }
+  .roster-group { border-top: 1px dashed var(--line); padding-top: 12px; margin-top: 12px; }
+  .roster-group:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+  .roster-group h3 { font-size: 12px; font-weight: 700; color: var(--pick); margin: 0 0 8px;
+                     text-transform: uppercase; letter-spacing: 0.05em; }
+  .specialist { background: #fcfcf9; border: 1px solid var(--stroke); border-radius: 6px;
+                padding: 9px 12px; margin-bottom: 6px; display: flex; align-items: start;
+                justify-content: space-between; gap: 10px; }
+  .specialist .s-name { font-weight: 600; font-size: 13px; }
+  .specialist .s-why { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+  .specialist .s-tag { display: inline-block; font-size: 10.5px; padding: 1px 6px; border-radius: 8px;
+                       background: #f0efe9; color: var(--muted); margin-left: 6px; vertical-align: middle; }
+  .specialist .s-tag.default { background: var(--gate-bg); color: var(--gate); }
+  .specialist .s-tag.cortex { background: var(--cortex-bg); color: #0b6f93; }
+  .remove-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px;
+                line-height: 1; padding: 0 4px; flex-shrink: 0; }
+  .remove-btn:hover { color: var(--warn); }
+
+  .warning { background: var(--warn-bg); border: 1px solid #f3b378; border-radius: 6px;
+             padding: 10px 12px; margin-top: 10px; font-size: 12.5px; color: #4a3318; }
+  .warning .w-title { font-weight: 700; color: var(--warn); font-size: 11.5px; letter-spacing: 0.04em;
+                      text-transform: uppercase; margin-bottom: 4px; }
+
+  .error { background: #fef0ee; border: 1px solid #e88478; border-radius: 6px; padding: 10px 12px;
+           margin-top: 10px; font-size: 12.5px; color: #5a1a13; }
+  .error .e-title { font-weight: 700; font-size: 11.5px; letter-spacing: 0.04em;
+                    text-transform: uppercase; margin-bottom: 4px; color: #b3261e; }
+  .error code { background: white; padding: 1px 4px; border-radius: 3px; font-size: 11.5px; }
+
+  .stats { margin-top: 12px; font-size: 11.5px; color: var(--muted); display: flex; gap: 14px; }
+
+  .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid #ddd;
+             border-top-color: var(--cortex); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Sub-Skill Team Picker <span class="badge">Cortex AI_CLASSIFY</span></h1>
+  <div class="sub">Same UI as the keyword prototype, but the picker now sends your intent to Snowflake Cortex for semantic classification. Each branch = one <code>AI_CLASSIFY</code> call against a labelled catalog. Cortex is serverless so no warehouse runs.</div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Phase 1 Intent</h2>
+      <div class="presets" id="presets"></div>
+      <textarea id="intent" placeholder="Paste or type the skill intent here..."></textarea>
+
+      <div class="gate-row">
+        <span class="gate-label">Pause prompt:</span>
+        <button class="gate-btn" data-gate="single">Single skill</button>
+        <button class="gate-btn active" data-gate="team">Team of specialists</button>
+        <button class="gate-btn" data-gate="defer">Defer decision</button>
+      </div>
+
+      <div class="branch-row" id="branches">
+        <button class="branch-btn" data-branch="A">
+          <span class="b-key">A</span>
+          <span class="b-title">Build team</span>
+          <span class="b-sub">specialists who construct the skill</span>
+        </button>
+        <button class="branch-btn" data-branch="B">
+          <span class="b-key">B</span>
+          <span class="b-title">Functional sub-skills</span>
+          <span class="b-sub">pieces of the runtime</span>
+        </button>
+        <button class="branch-btn" data-branch="C">
+          <span class="b-key">C</span>
+          <span class="b-title">Domain variants</span>
+          <span class="b-sub">splits by platform / audience / etc</span>
+        </button>
+      </div>
+
+      <div class="run-row">
+        <button class="run-btn" id="run">Run via Cortex</button>
+        <span class="run-status" id="status"></span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Proposed Roster</h2>
+      <div id="roster" class="roster-empty">Pick an intent + a branch, then hit <strong>Run via Cortex</strong>.</div>
+      <div id="warnings"></div>
+      <div class="stats" id="stats"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PRESETS = [
+  { name: "Quest AI concierge",
+    intent: "AI concierge for Quest Apartment Hotels across ~163 ANZ properties, both voice and web chat channels. Handles booking inquiries and on-property requests, integrates with their PMS, must run in client's Snowflake tenancy on AWS Sydney with row-level access control and tenant isolation. Multi-turn agent loop, must explain what it did when asked." },
+  { name: "FieldIntel AFL",
+    intent: "Coaching intelligence tool that ingests AFL match data and video markers, detects tactical patterns across games, surfaces statistically significant insights to coaches in plain language. Single-shot per match, no multi-turn. Coaches and analysts are the audience." },
+  { name: "Cortex agent skill",
+    intent: "Skill that lets client MCP servers answer natural-language questions over their Snowflake tenancy using Cortex Agents with a semantic layer. Must respect RBAC and produce defensible SQL with answer grounding. Different clients run on AWS or Azure data planes. Cortex Search + dynamic tables for freshness. Pipeline ingests source data into the semantic layer." },
+  { name: "AEDC web app",
+    intent: "Maintain the AEDC custom Microsoft-stack web app — .NET backend, Angular frontend. Serves education researchers and government audiences. Needs to handle 14 years of data evolution carefully, regulated data including PII on children, ANZ jurisdiction." },
+  { name: "Intelligence Node",
+    intent: "Method skill for structuring discovery engagements across hospitality, education, and financial-services clients. Stages: discovery, build, operate. Produces a data architecture proposal at the end. Different industries need different question banks. Output read by execs and engineers." },
+];
+
+const state = {
+  intent: "",
+  gate: "team",
+  branches: new Set(),
+  removed: new Set(),
+  lastResult: null,
+};
+
+function setStatus(text, spinner) {
+  const el = document.getElementById("status");
+  el.innerHTML = (spinner ? '<span class="spinner"></span> ' : '') + text;
+}
+
+async function runPicker() {
+  if (!state.intent.trim()) {
+    setStatus("paste an intent first");
+    return;
+  }
+  if (state.branches.size === 0) {
+    setStatus("pick at least one branch");
+    return;
+  }
+  if (state.gate !== "team") {
+    state.lastResult = null;
+    render();
+    setStatus("");
+    return;
+  }
+
+  const branches = Array.from(state.branches);
+  const btn = document.getElementById("run");
+  btn.disabled = true;
+  setStatus("calling Cortex AI_CLASSIFY...", true);
+  state.removed.clear();
+
+  const t0 = performance.now();
+  try {
+    const res = await fetch("/pick", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ intent: state.intent, branches }),
+    });
+    const body = await res.json();
+    const ms = Math.round(performance.now() - t0);
+    if (!res.ok) {
+      state.lastResult = { error: body };
+      setStatus(`error after ${ms}ms`);
+    } else {
+      state.lastResult = { result: body.result, ms };
+      setStatus(`classified ${branches.length} branch${branches.length===1?"":"es"} in ${ms}ms`);
+    }
+  } catch (e) {
+    state.lastResult = { error: { error: e.message, error_type: "FetchError" } };
+    setStatus("fetch failed — is the bridge running?");
+  } finally {
+    btn.disabled = false;
+    render();
+  }
+}
+
+function render() {
+  const rosterEl = document.getElementById("roster");
+  const warnEl = document.getElementById("warnings");
+  const statsEl = document.getElementById("stats");
+  warnEl.innerHTML = "";
+  statsEl.innerHTML = "";
+
+  if (state.gate !== "team") {
+    rosterEl.className = "roster-empty";
+    rosterEl.textContent = state.gate === "single"
+      ? 'Pause prompt set to "Single skill" — no team decomposition. Proceed to Phase 2 as drafted.'
+      : 'Pause prompt set to "Defer" — draft monolith first, decompose only if pain shows up in Phase 4.';
+    return;
+  }
+
+  if (!state.lastResult) {
+    rosterEl.className = "roster-empty";
+    rosterEl.textContent = "Pick an intent + branch(es), then hit Run via Cortex.";
+    return;
+  }
+
+  if (state.lastResult.error) {
+    rosterEl.className = "roster-empty";
+    rosterEl.textContent = "";
+    const errEl = document.createElement("div");
+    errEl.className = "error";
+    const e = state.lastResult.error;
+    errEl.innerHTML = `
+      <div class="e-title">⚠ ${e.error_type || "Error"}</div>
+      <div>${e.error}</div>
+      <div style="margin-top:6px;font-size:11.5px">Check: bridge running (<code>python cortex_picker_bridge.py</code>), <code>SF_PRIVATE_KEY_PATH</code> env var set, role has <code>USE AI FUNCTIONS</code> + <code>SNOWFLAKE.CORTEX_USER</code>. Hit <a href="/health" target="_blank">/health</a> to verify the Snowflake connection independently.</div>
+    `;
+    rosterEl.appendChild(errEl);
+    return;
+  }
+
+  rosterEl.className = "";
+  rosterEl.innerHTML = "";
+
+  const result = state.lastResult.result;
+  let totalCount = 0;
+  let warnings = [];
+
+  ["A", "B", "C"].forEach(key => {
+    if (!result[key]) return;
+    const group = result[key];
+    const visible = group.roster.filter(p => !state.removed.has(key + ":" + p.id));
+    totalCount += visible.length;
+
+    if (visible.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "roster-group";
+      empty.innerHTML = `<h3>${group.group_name}</h3><div style='font-size:12.5px;color:var(--muted);font-style:italic'>Cortex returned no matching labels. The intent may not need this branch's decomposition.</div>`;
+      rosterEl.appendChild(empty);
+    } else {
+      rosterEl.appendChild(renderGroup(group.group_name, visible, key));
+    }
+
+    if (group.dropped && group.dropped.length > 0) {
+      warnings.push(`<strong>${group.group_name}</strong> cap reached. Cortex also picked: ${group.dropped.map(d => `"${d}"`).join(", ")}. Increase the cap in the bridge if all are load-bearing.`);
+    }
+  });
+
+  // cross-branch overlap warning
+  if (state.branches.has("A") && state.branches.has("B") && state.branches.has("C")) {
+    const intentLower = state.intent.toLowerCase();
+    const tenancySignal = ["tenancy","rbac","pii","regulated","access","row-level"].some(s => intentLower.includes(s));
+    if (tenancySignal) {
+      warnings.push(`<strong>Overlap flagged:</strong> tenancy/access concerns may appear in all three branches (A's Schema designer, B's Access guardian, C's Per-sensitivity). Pick one home for it or accept that three pieces will need to stay in sync.`);
+    }
+  }
+
+  warnings.forEach(w => {
+    const el = document.createElement("div");
+    el.className = "warning";
+    el.innerHTML = `<div class="w-title">⚠ Picker note</div>${w}`;
+    warnEl.appendChild(el);
+  });
+
+  statsEl.innerHTML = `
+    <span>${totalCount} specialist${totalCount===1?"":"s"} proposed</span>
+    <span>${state.branches.size} branch${state.branches.size===1?"":"es"} active</span>
+    <span>${state.removed.size} removed</span>
+    <span>via Cortex (${state.lastResult.ms}ms)</span>
+  `;
+}
+
+function renderGroup(title, items, branchKey) {
+  const wrap = document.createElement("div");
+  wrap.className = "roster-group";
+  const h = document.createElement("h3");
+  h.textContent = title;
+  wrap.appendChild(h);
+  items.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "specialist";
+    const tag = item.isDefault
+      ? '<span class="s-tag default">default</span>'
+      : '<span class="s-tag cortex">Cortex</span>';
+    row.innerHTML = `
+      <div>
+        <span class="s-name">${item.name}</span>${tag}
+        <div class="s-why">${item.why}</div>
+      </div>
+      <button class="remove-btn" data-rm="${branchKey}:${item.id}" title="Remove from team">×</button>
+    `;
+    wrap.appendChild(row);
+  });
+  return wrap;
+}
+
+function init() {
+  const presetEl = document.getElementById("presets");
+  PRESETS.forEach(p => {
+    const btn = document.createElement("button");
+    btn.className = "preset-btn";
+    btn.textContent = p.name;
+    btn.onclick = () => {
+      document.getElementById("intent").value = p.intent;
+      state.intent = p.intent;
+      state.lastResult = null;
+      state.removed.clear();
+      render();
+      setStatus("");
+    };
+    presetEl.appendChild(btn);
+  });
+
+  document.getElementById("intent").addEventListener("input", e => {
+    state.intent = e.target.value;
+  });
+
+  document.querySelectorAll(".gate-btn").forEach(b => {
+    b.onclick = () => {
+      state.gate = b.dataset.gate;
+      document.querySelectorAll(".gate-btn").forEach(x => x.classList.toggle("active", x === b));
+      render();
+    };
+  });
+
+  document.querySelectorAll(".branch-btn").forEach(b => {
+    b.onclick = () => {
+      const k = b.dataset.branch;
+      if (state.branches.has(k)) state.branches.delete(k);
+      else state.branches.add(k);
+      b.classList.toggle("active", state.branches.has(k));
+    };
+  });
+
+  document.getElementById("run").onclick = runPicker;
+
+  document.getElementById("roster").addEventListener("click", e => {
+    if (e.target.classList.contains("remove-btn")) {
+      state.removed.add(e.target.dataset.rm);
+      render();
+    }
+  });
+
+  render();
+}
+init();
+</script>
+</body>
+</html>
